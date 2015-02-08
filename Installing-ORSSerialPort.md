@@ -19,7 +19,7 @@ Xcode sub-projects allow your project to use and build ORSSerialPort as an impli
 
 ## Carthage
 
-Using [Carthage](https://github.com/Carthage/Carthage), you can easily add ORSSerialPort to your project as a pre-built framework. In order to use this method, you must have CocoaPods [installed](https://github.com/Carthage/Carthage#installing-carthage).
+Using [Carthage](https://github.com/Carthage/Carthage), you can easily add ORSSerialPort to your project as a pre-built framework. In order to use this method, you must have Carthage [installed](https://github.com/Carthage/Carthage#installing-carthage).
 
 1. Create a [`Cartfile`](https://github.com/Carthage/Carthage/blob/master/Documentation/Artifacts.md#cartfile) for your project.
 2. Add the following line to your Cartfile:
