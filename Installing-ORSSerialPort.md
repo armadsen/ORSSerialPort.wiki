@@ -45,7 +45,7 @@ You can use [CocoaPods](http://cocoapods.org) to add ORSSerialPort to your proje
     ````
 
 2. In your project directory, run `pod update`
-3. You should now be able to add `#import "ORSSerialPort.h"`, etc. to any of your target's source files and begin using ORSSerialPort.
+3. You should now be able to add `#import <ORSSerialPort/ORSSerialPort.h>`, etc. to any of your target's source files and begin using ORSSerialPort.
 
 ## Manually from source
 
