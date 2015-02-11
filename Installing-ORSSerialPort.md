@@ -17,6 +17,8 @@ Xcode sub-projects allow your project to use and build ORSSerialPort as an impli
 5. Click the **+** and find ORSSerial.framework.
 6. You should now be able to add `#import <ORSSerial/ORSSerial.h>` (Objective-C) or `import ORSSerial` (Swift) to any of your target's source files and begin using ORSSerialPort.
 
+I've posted a [video](https://www.dropbox.com/s/0p8henumbjq9xgw/AddORSSerialPort.mov?dl=0) of this process.
+
 ## Carthage
 
 Using [Carthage](https://github.com/Carthage/Carthage), you can easily add ORSSerialPort to your project as a pre-built framework. In order to use this method, you must have Carthage [installed](https://github.com/Carthage/Carthage#installing-carthage).
