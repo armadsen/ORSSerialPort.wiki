@@ -4,3 +4,7 @@
 [Getting Started](Getting-Started)  
 [Request/Response API](Request-Response-API)  
 [System Requirements](System-Requirements)  
+
+## Contributing to ORSSerialPort
+
+- [Contribution Guidelines](https://github.com/armadsen/ORSSerialPort/blob/master/CONTRIBUTING.md)
