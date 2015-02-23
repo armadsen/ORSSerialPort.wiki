@@ -1,4 +1,4 @@
-ORSSerialPort includes a Swift example project called ORSSerialPortSwiftDemo. It can be found in the Cocoa subfolder of Examples. This is a very simple serial terminal program with a graphical user interface (GUI). It demonstrates how to use ORSSerialPort, and may also be useful for simple testing of serial hardware. 
+ORSSerialPort includes a Swift example project called ORSSerialPortSwiftDemo. It can be found in the ORSSerialPortSwiftDemo subfolder of Examples. This is a very simple serial terminal program with a graphical user interface (GUI). It demonstrates how to use ORSSerialPort, and may also be useful for simple testing of serial hardware. 
 
 Functionally, this app is identical to [ORSSerialPortCocoaDemo](Cocoa-Demo), except that the app itself is written in Swift. This meant to demonstrate that it is entirely possible, and easy, to use ORSSerialPort from Swift code.
 
