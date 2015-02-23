@@ -5,6 +5,10 @@
 [Request/Response API](Request-Response-API)  
 [System Requirements](System-Requirements)  
 
+## Example Projects
+
+[ORSSerialPortCocoaDemo](Cocoa-Demo)  
+
 ## Contributing to ORSSerialPort
 
 [Contribution Guidelines](https://github.com/armadsen/ORSSerialPort/blob/master/CONTRIBUTING.md)
