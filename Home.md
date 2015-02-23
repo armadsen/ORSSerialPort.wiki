@@ -8,6 +8,7 @@
 ## Example Projects
 
 [ORSSerialPortCocoaDemo](Cocoa-Demo) - Objective-C Demo App  
+[ORSSerialPortSwiftDemo](Swift-Demo) - Swift Demo App  
 
 ## Contributing to ORSSerialPort
 
