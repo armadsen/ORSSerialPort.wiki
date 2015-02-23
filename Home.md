@@ -7,4 +7,4 @@
 
 ## Contributing to ORSSerialPort
 
-- [Contribution Guidelines](https://github.com/armadsen/ORSSerialPort/blob/master/CONTRIBUTING.md)
+[Contribution Guidelines](https://github.com/armadsen/ORSSerialPort/blob/master/CONTRIBUTING.md)
