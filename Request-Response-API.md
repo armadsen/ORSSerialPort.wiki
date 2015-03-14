@@ -132,7 +132,7 @@ ORSSerialPort's request / response API makes solving these problems much easier.
     ORSSerialRequest *request = 
         [ORSSerialRequest requestWithDataToSend:command
                                        userInfo:nil
-                                timeoutInterval: kTimeoutDuration
+                                timeoutInterval:kTimeoutDuration
                               responseEvaluator:^BOOL(NSData *data) {
             return [self bufferContainsCompletePacket:data];
 		}];
@@ -191,7 +191,7 @@ The implementation of the response evaluator block will depend entirely on the s
 ```objective-c
 
 ^BOOL(NSData *data) {
-    NSString *dataAsString = [[NSString alloc] initWithData:data usingEncoding:NSASCIIStringEncoding];
+    NSString *dataAsString = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
     if (![dataAsString hasPrefix:@"!TEMP"]) return NO;
     if (![dataAsString hasSuffix:@";"]) return NO;
     return YES;
@@ -204,15 +204,16 @@ This simply creates a string from the data (since expected responses are ASCII e
 Since you will usually need to parse a response after it has been received, to avoid duplicating very similar code, it often makes sense to factor response parsing code out into a function or method. Then, you can call this function/method in your response evaluator block as well as using it to parse successfully received responses:
 
 ```objective-c
-NSNumber *TemperatureFromResponsePacket(NSData *data)
+- (NSNumber *)temperatureFromResponsePacket:(NSData *)data
 {
-    NSString *dataAsString = [[NSString alloc] initWithData:data usingEncoding:NSASCIIStringEncoding];
-    if (![dataAsString hasPrefix:@"!TEMP"]) return nil;
-    if (![dataAsString hasSuffix:@";"]) return nil;
-    if (![dataAsString length] < 6) return nil;
-    
-    NSString *temperatureString = [dataAsString substringWithRange:NSMakeRange(5, [dataAsString length]-6)];
-    return @([temperatureString integerValue]);
+	if (![data length]) return nil;
+	NSString *dataAsString = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
+	if (![dataAsString hasPrefix:@"!TEMP"]) return nil;
+	if (![dataAsString hasSuffix:@";"]) return nil;
+	if ([dataAsString length] < 6) return nil;
+	
+	NSString *temperatureString = [dataAsString substringWithRange:NSMakeRange(5, [dataAsString length]-6)];
+	return @([temperatureString integerValue]);
 }
 ```
 
@@ -221,20 +222,21 @@ Then use it in both your response evaluator block, and your response handling co
 ```objective-c
 - (void)readTemperature
 {
-    NSData *command = [@"$TEMP?;" dataUsingEncoding:NSASCIIStringEncoding];
-    ORSSerialRequest *request = 
-        [ORSSerialRequest requestWithDataToSend:command
-                                       userInfo:nil
-                                timeoutInterval: kTimeoutDuration
-                              responseEvaluator:^BOOL(NSData *data) {
-            return TemperatureFromResponsePacket(data) != nil;
-		}];
-    [self.serialPort sendRequest:request];
-} 
+	NSData *command = [@"$TEMP?;" dataUsingEncoding:NSASCIIStringEncoding];
+	ORSSerialRequest *request =
+	[ORSSerialRequest requestWithDataToSend:command
+								   userInfo:nil
+							timeoutInterval:kTimeoutDuration
+						  responseEvaluator:^BOOL(NSData *data) {
+			return [self temperatureFromResponsePacket:data] != nil;
+        }];
+	[self.serialPort sendRequest:request];
+}
+
 
 - (void)serialPort:(ORSSerialPort *)port didReceiveResponse:(NSData *)data toRequest:(ORSSerialRequest *)request
 {
-    NSNumber *temperature = TemperatureFromResponsePacket(data);
+    NSNumber *temperature = [self temperatureFromResponsePacket:data];
     NSLog(@"temperature = %@", temperature);
 }
 ```
@@ -242,3 +244,7 @@ Then use it in both your response evaluator block, and your response handling co
 # Example App
 
 An example app showing how the request/response API can be used can be found in ORSSerialPort's Example's folder. It is called RequestResponseDemo. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
+
+The app asks the Arduino for the current temperature and the LED state once per second, and plots the received temperature values on a simple plot. It also includes a checkbox that can be used to turn the Arduino's LED on and off. The LED can also be toggled by pressing the down button on the Esplora, and its state will be reflect in the app's UI.
+
+The serial communications are implemented essentially entirely in [`ORSSerialBoardController.m`](https://github.com/armadsen/ORSSerialPort/blob/master/Examples/RequestResponseDemo/Objective-C/Sources/ORSSerialBoardController.m).
