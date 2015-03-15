@@ -6,7 +6,7 @@ This document describes the request/response API in ORSSerialPort including an e
 
 # Brief Overview
 
-The ORSSerialPort request / response API does provides the following:
+The ORSSerialPort request / response API provides the following:
 
 - An easy way to represent a command (aka. request) using `ORSSerialRequest`.
 - Packetization of incoming data (responses).
