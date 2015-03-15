@@ -243,7 +243,7 @@ Then use it in both your response evaluator block, and your response handling co
 
 # Example App
 
-An example app showing how the request/response API can be used can be found in ORSSerialPort's Example's folder. It is called RequestResponseDemo. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
+An example app showing how the request/response API can be used can be found in ORSSerialPort's Example's folder. It is called RequestResponseDemo, and both Objective-C and Swift versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
 
 The app asks the Arduino for the current temperature and the LED state once per second, and plots the received temperature values on a simple plot. It also includes a checkbox that can be used to turn the Arduino's LED on and off. The LED can also be toggled by pressing the down button on the Esplora, and its state will be reflect in the app's UI.
 
