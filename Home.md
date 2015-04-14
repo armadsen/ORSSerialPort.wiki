@@ -7,7 +7,7 @@
 
 ## Example Projects
 
-[ORSSerialPortDemo](ORSSerialPortDemo) - Main ORSSerialPort GUI Demo App
+[ORSSerialPortDemo](ORSSerialPortDemo) - Main ORSSerialPort GUI Demo App  
 [CommandLineDemo](Command-Line-Demo) - Command Line Demo App  
 [RequestResponseDemo](Request-Response-API) - Request/Response API Demo App
 
