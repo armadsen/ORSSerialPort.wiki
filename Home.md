@@ -7,10 +7,9 @@
 
 ## Example Projects
 
-[ORSSerialPortCocoaDemo](Cocoa-Demo) - Objective-C GUI Demo App  
-[ORSSerialPortSwiftDemo](Swift-Demo) - Swift GUI Demo App  
-[ORSSerialPortCommandLineDemo](Command-Line-Demo) - Objective-C Command Line Demo App  
-[RequestResponseDemo](Request-Response-API) - Objective-C and Swift Request/Response API Demo App
+[ORSSerialPortDemo](ORSSerialPortDemo) - Main ORSSerialPort GUI Demo App
+[ORSSerialPortCommandLineDemo](Command-Line-Demo) - Command Line Demo App  
+[RequestResponseDemo](Request-Response-API) - Request/Response API Demo App
 
 ## Contributing to ORSSerialPort
 
