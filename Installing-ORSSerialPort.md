@@ -67,6 +67,6 @@ If you don't want to use CocoaPods or use an Xcode subproject, you can add ORSSe
 
 ## Use in Sandboxed Applications
 
-If you are using ORSSerialPort in a sandboxed application, as required for apps submitted to the Mac App Store, you must add the `com.apple.security.device.serial` to your application project's sandbox entitlements file:
+No matter which method you use to install ORSSerialPort, if you are using it in a sandboxed application, as required for apps submitted to the Mac App Store, you must add the `com.apple.security.device.serial` to your application project's sandbox entitlements file:
 
 ![Sandbox entitlements screenshot](https://camo.githubusercontent.com/385b3ca82cba1248b84390c9402ed8c8f39698c4/68747470733a2f2f662e636c6f75642e6769746875622e636f6d2f6173736574732f313035373137352f3234313231392f66303631333364322d383939392d313165322d383966612d6661323333646537393331612e706e67)
