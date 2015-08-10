@@ -155,7 +155,7 @@ Here, ORSSerialPort will handle buffering incoming data, checking to determine i
 
 # The API in Detail
 
-Requests or commands are are instances of `ORSSerialRequest`. Instances of this class are created using
+Requests or commands are instances of `ORSSerialRequest`. Instances of this class are created using
 
 `+ (instancetype)requestWithDataToSend:(NSData *)dataToSend userInfo:(id)userInfo timeoutInterval:(NSTimeInterval)timeout responseEvaluator:(ORSSerialRequestResponseEvaluator)responseEvaluator`. 
 
@@ -168,10 +168,11 @@ Requests or commands are are instances of `ORSSerialRequest`. Instances of this 
 
 ```objective-c
 - (BOOL)sendRequest:(ORSSerialRequest *)request;
-@property (strong, readonly) ORSSerialRequest *pendingRequest
+@property (strong, readonly) ORSSerialRequest *pendingRequest;
+@property (strong, readonly) NSArray *queuedRequests;
 ```
 
-The first is used to send a request. The second can be used to obtain the request for which the port is awaiting a response. If `-sendRequest:` is called while another request is pending, the new request is put into a queue to be sent when all previously queued requests have been sent or timed out.
+The first is used to send a request. The `pendingRequest` property can be used to obtain the request for which the port is awaiting a response. If `-sendRequest:` is called while another request is pending, the new request is put into a queue to be sent when all previously queued requests have been sent or timed out. The queued requests -- those waiting to be sent -- can be retrieved using the `queuedRequests` property.
 
 Additionally, there are two relevant methods that are part of the `ORSSerialPortDelegate` protocol:
 
@@ -245,6 +246,6 @@ Then use it in both your response evaluator block, and your response handling co
 
 An example app showing how the request/response API can be used can be found in ORSSerialPort's Example's folder. It is called RequestResponseDemo, and both Objective-C and Swift versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
 
-The app asks the Arduino for the current temperature and the LED state once per second, and plots the received temperature values on a simple plot. It also includes a checkbox that can be used to turn the Arduino's LED on and off. The LED can also be toggled by pressing the down button on the Esplora, and its state will be reflect in the app's UI.
+The app asks the Arduino for the current temperature and the LED state once per second, and plots the received temperature values on a simple plot. It also includes a checkbox that can be used to turn the Arduino's LED on and off. The LED can also be toggled by pressing the down button on the Esplora, and its state will be reflected in the app's UI.
 
 The serial communications are implemented essentially entirely in [`ORSSerialBoardController.m`](https://github.com/armadsen/ORSSerialPort/blob/master/Examples/RequestResponseDemo/Objective-C/Sources/ORSSerialBoardController.m).
