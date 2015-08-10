@@ -28,35 +28,33 @@ Code is [available](https://github.com/armadsen/ArduinoPacketSend) for an [Ardui
 
 For the device above, one might write a program containing the following:
 
-```objective-c
-- (void)serialPort:(ORSSerialPort *)port didReceiveData:(NSData *)data
-{
-    NSString *packet = [[NSString alloc] initWithData:data usingEncoding:NSASCIIStringEncoding];
-    NSLog(@"packet = %@", packet);
+```swift
+func serialPort(serialPort: ORSSerialPort, didReceiveData data: NSData) {
+    let packet = NSString(data: data, encoding: NSASCIIStringEncoding)
+    println("packet = \(packet)")
 }
 ```
 
 However, this won't produce the desired results. As raw incoming data is received by a computer via its serial port, the operating system delivers the data as it arrives. Often this is one or two bytes at a time. This program would likely output something like:
 
 ```
-$> response = !p
-$> response = o
-$> response = s4
-$> response = 2
-$> response = ;
+$> packet = !p
+$> packet = o
+$> packet = s4
+$> packet = 2
+$> packet = ;
 ```
 
 Of course, we'd much prefer to simply receive a complete packet consisting of `!pos42;`!
 
 In the absence of an API like the one provided by ORSSerialPort, an application would have to implement a buffer, add incoming data to that buffer, and periodically check to see if a complete packet had been received:
 
-```objective-c
-- (void)serialPort:(ORSSerialPort *)port didReceiveData:(NSData *)data
-{
-    [self.buffer appendData:data];
-    if ([self bufferContainsCompletePacket:self.buffer]) {
-        NSString *packet = [[NSString alloc] initWithData:self.buffer usingEncoding:NSASCIIStringEncoding];
-        NSLog(@"packet = %@", packet);
+```swift
+func serialPort(serialPort: ORSSerialPort, didReceiveData data: NSData) {
+    self.buffer.appendData(data)
+    if bufferContainsCompletePacket(self.buffer) {
+        let packet = NSString(data: data, encoding: NSASCIIStringEncoding)
+        println("packet = \(packet)")
         // Do whatever's next
     }
 }
@@ -68,9 +66,84 @@ This very simple approach will often be acceptable. However, it suffers from a n
 
 ORSSerialPort's packet parsing API makes solving these problems much easier. Using that API, the above program would look like:
 
-```objective-c
-- (void)setupSerialPort
-{
-	... // Set up serial port
-	
+```swift
+func setupSerialPort() {
+    ... // Set up serial port
+    let descriptor = ORSSerialPacketDescriptor(prefixString: "!pos", suffixString: ";", userInfo: nil)
+    serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
 }
+
+func serialPort(serialPort: ORSSerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: ORSSerialPacketDescriptor) {
+    self.sliderPosition = self.positionValueFromPacket(packetData)
+}
+```
+
+Here, ORSSerialPort will handle buffering incoming data, parsing that data, and notifying the delegate when a packet is received. You can tell the port to listen for multiple packet types, and it will deliver them individually. It even supports nested packets, as well as packets that match more than one descriptor.
+
+# The API in Detail
+
+You tell ORSSerialPort about the details of packets you're interested in using instances of `ORSSerialPacketDescriptor`. There are 3 ways to create an ORSSerialPacketDescriptor, in order from simplest to most sophisticated:
+
+- Using a prefix and suffix
+- Using a regular expression
+- Using a custom 'packet evaluator block'
+
+If the packets you are interested can be validated using a simple prefix and suffix, use one of:
+
+`init(prefix:suffix:userInfo:)`  
+`init(prefixString:suffixString:userInfo:)`
+
+If your packets can't be validated using a simple prefix and suffix, but are text (ASCII or UTF8), you can provide a regular expression to use to match valid packets:
+
+`init(regularExpression:userInfo:)`  
+
+Finally, if your packet format is too complex to validate using one of the methods above, you can provide a block that takes a chunk of data, and returns YES or NO depending on whether the data contains a complete, valid packet. For example, you could use this approach if your packets contain a checksum that must be checked to determine if the packet is valid. Use:
+
+`init(userInfo:responseEvaluator:)`
+
+### The Response Evaluator
+
+In your implementation of the response evaluator block, you should only return true if the passed in data contains a valid packet with no additional data at the beginning or end. In other words, be as strict and conservative as possible in validating the passed-in data. You should also be sure to gracefully handle invalid or incomplete data by returning NO.
+
+The implementation of the response evaluator block will depend entirely on the specifics of your data protocol. 
+
+Since you will usually need to parse a response after it has been received, to avoid duplicating very similar code, it often makes sense to factor response parsing code out into a function or method. Then, you can call this function/method in your response evaluator block as well as using it to parse successfully received responses:
+
+```swift
+func temperatureFromResponsePacket(data: NSData) -> Int? {
+    let dataAsString = NSString(data: data, encoding: NSASCIIStringEncoding)!
+    if dataAsString.length < 6 || !dataAsString.hasPrefix("!TEMP") || !dataAsString.hasSuffix(";") {
+        return nil
+    }
+    
+    let temperatureString = dataAsString.substringWithRange(NSRange(location: 5, length: dataAsString.length-6))
+    return temperatureString.toInt()
+}
+```
+
+Then use it in both your response evaluator block, and your response handling code:
+
+```swift
+func readTemperature() {
+    let command = "$TEMP?;".dataUsingEncoding(NSASCIIStringEncoding)!
+    let request = ORSSerialRequest(dataToSend: command,
+        userInfo: SerialBoardRequestType.ReadTemperature.rawValue,
+        timeoutInterval: kTimeoutDuration) { (data) -> Bool in
+            return self.temperatureFromResponsePacket(data!) != nil
+    }
+    self.serialPort?.sendRequest(request)
+}
+
+func serialPort(serialPort: ORSSerialPort, didReceiveResponse responseData: NSData, toRequest request: ORSSerialRequest) {
+    self.temperature = self.temperatureFromResponsePacket(responseData)!
+}
+```
+
+# Example App
+
+A simple example app showing how the packet parsing API can be used can be found in ORSSerialPort's Examples folder. It is called PacketParsingDemo, and both Objective-C and Swift versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoPacketSend).
+
+The Arduino firmware sends a serial packet any time the onboard slider's position is changed. The app simply listens for packets matching the format `!pos<x>;` and uses the value in received packets to update the value of an NSSlider.
+
+The serial communications are implemented essentially entirely in [`SerialCommunicator.swift`](https://github.com/armadsen/ORSSerialPort/blob/master/Examples/PacketParsingDemo/Swift/Sources/SerialCommunicator.swift).
+
