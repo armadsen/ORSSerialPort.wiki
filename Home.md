@@ -14,3 +14,7 @@
 ## Contributing to ORSSerialPort
 
 [Contribution Guidelines](https://github.com/armadsen/ORSSerialPort/blob/master/CONTRIBUTING.md)
+
+## Additional Information
+
+[Getting Vendor ID and Product ID](Getting-Vendor-ID-and-Product-ID)
