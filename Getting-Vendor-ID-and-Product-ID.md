@@ -2,7 +2,7 @@ Most serial port hardware these days consists of USB to serial adapters. USB dev
 
 ORSSerialPort _does_ expose a property that returns the low level IOKit device object for a port:
 
-```
+```objective-c
 /**
  *  The IOKit port object for the serial port device represented by the receiver. (read-only)
  */
