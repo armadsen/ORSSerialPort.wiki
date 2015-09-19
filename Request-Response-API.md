@@ -4,6 +4,8 @@ ORSSerialPort includes API to ease implementing a system that sends requests exp
 
 This document describes the request/response API in ORSSerialPort including an explanation of its usefulness, an overview of how it works, and sample code. As always, if you have questions, please don't hesitate to [contact me](mailto:andrew@openreelsoftware.com).
 
+Quick note: This document uses Objective-C in all code examples. However, everything described here works in Swift as well, using the Swift equivalents. The [Swift version](https://github.com/armadsen/ORSSerialPort/tree/master/Examples/RequestResponseDemo/Swift) of the RequestResponseDemo example project is useful for seeing how the things described here work in Swift.
+
 # Brief Overview
 
 The ORSSerialPort request / response API provides the following:
