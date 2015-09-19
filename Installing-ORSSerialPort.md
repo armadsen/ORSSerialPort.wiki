@@ -51,7 +51,7 @@ You can use [CocoaPods](http://cocoapods.org) to add ORSSerialPort to your proje
 
 ## Manually from source
 
-If you don't want to use CocoaPods or use an Xcode subproject, you can add ORSSerialPort's source directly to your project.
+If you don't want to use CocoaPods or use an Xcode subproject, you can add ORSSerialPort's source directly to your project. For various reasons, I don't recommend using this method, especially if you're relatively new to using Xcode or using third-party libraries.
 
 1. Add ORSSerialPort to your project as a Git submodule:
 
