@@ -1,10 +1,12 @@
 ORSSerialPort Packet Parsing Programming Guide
 
-Very commonly, data received through a serial port is structured in the form of packets. Packets are discrete units of data, with some structured format. Because the underlying serial APIs can’t know the specifics of any given packet format, they deliver data as it is received. Responsibility for buffering incoming data, and parsing an validating packets is left up to the application programmer.
+Very commonly, data received through a serial port is structured in the form of packets. Packets are discrete units of data, with some structured format. Because the underlying serial APIs can’t know the specifics of any given packet format, they deliver data as it is received. Responsibility for buffering incoming data, and parsing and validating packets is left up to the application programmer.
 
 ORSSerialPort includes an API to greatly simplify implementing this common scenario. The primary API for this class is `ORSSerialPacketDescriptor` and associated methods on `ORSSerialPort`. Use of this API is entirely optional, but it can be very useful for many applications.
 
 This document describes the packet parsing API in ORSSerialPort including an explanation of its usefulness, an overview of how it works, and sample code. As always, if you have questions, please don't hesitate to [contact me](mailto:andrew@openreelsoftware.com).
+
+Quick note: This document uses Swift in all code examples. However, everything described here works in Objective-C as well (afterall, ORSSerialPort itself is written in Objective-C). The Objective-C version of the PacketParsingDemo example project is useful for seeing how the things described here work in Objective-C.
 
 # Brief Overview
 
@@ -69,7 +71,7 @@ ORSSerialPort's packet parsing API makes solving these problems much easier. Usi
 ```swift
 func setupSerialPort() {
     ... // Set up serial port
-    let descriptor = ORSSerialPacketDescriptor(prefixString: "!pos", suffixString: ";", userInfo: nil)
+    let descriptor = ORSSerialPacketDescriptor(prefixString: "!pos", suffixString: ";", maximumPacketLength: 8 userInfo: nil)
     serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
 }
 
@@ -84,9 +86,14 @@ Here, ORSSerialPort will handle buffering incoming data, parsing that data, and 
 
 You tell ORSSerialPort about the details of packets you're interested in using instances of `ORSSerialPacketDescriptor`. There are 3 ways to create an ORSSerialPacketDescriptor, in order from simplest to most sophisticated:
 
+- Using a fixed sequence of data
 - Using a prefix and suffix
 - Using a regular expression
 - Using a custom 'packet evaluator block'
+
+If the packets you are interested in contain a simple, fixed sequence of bytes (ie. don't change at all from packet to packet), use:
+
+`init(packetData:userInfo)`
 
 If the packets you are interested can be validated using a simple prefix and suffix, use one of:
 
@@ -100,6 +107,8 @@ If your packets can't be validated using a simple prefix and suffix, but are tex
 Finally, if your packet format is too complex to validate using one of the methods above, you can provide a block that takes a chunk of data, and returns YES or NO depending on whether the data contains a complete, valid packet. For example, you could use this approach if your packets contain a checksum that must be checked to determine if the packet is valid. Use:
 
 `init(userInfo:responseEvaluator:)`
+
+**Important note about packet length:** All of the init methods for `ORSSerialPacketDescriptor` include a `maximumPacketLength` argument. You _must_ provide a valid value for this argument. The value you provide must be equal to or greater than the maximum length of packets matching the descriptor. However, you should not pass in a value that is too big, or performance will suffer.
 
 ### The Response Evaluator
 
@@ -124,19 +133,16 @@ func temperatureFromResponsePacket(data: NSData) -> Int? {
 Then use it in both your response evaluator block, and your response handling code:
 
 ```swift
-func readTemperature() {
-    let command = "$TEMP?;".dataUsingEncoding(NSASCIIStringEncoding)!
-    let request = ORSSerialRequest(dataToSend: command,
-        userInfo: SerialBoardRequestType.ReadTemperature.rawValue,
-        timeoutInterval: kTimeoutDuration) { (data) -> Bool in
-            return self.temperatureFromResponsePacket(data!) != nil
-    }
-    self.serialPort?.sendRequest(request)
-}
-
-func serialPort(serialPort: ORSSerialPort, didReceiveResponse responseData: NSData, toRequest request: ORSSerialRequest) {
-    self.temperature = self.temperatureFromResponsePacket(responseData)!
-}
+	func serialPortWasOpened(serialPort: ORSSerialPort) {
+		let descriptor = ORSSerialPacketDescriptor(maximumPacketLength: 8, userInfo: nil) { (data) -> Bool in
+			return self.temperatureFromResponsePacket(data) != nil
+		}
+		serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
+	}
+	
+	func serialPort(serialPort: ORSSerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: ORSSerialPacketDescriptor) {
+		self.temperature = self.temperatureFromResponsePacket(packetData)
+	}
 ```
 
 # Example App
