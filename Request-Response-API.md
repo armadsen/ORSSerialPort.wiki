@@ -4,6 +4,8 @@ ORSSerialPort includes API to ease implementing a system that sends requests exp
 
 This document describes the request/response API in ORSSerialPort including an explanation of its usefulness, an overview of how it works, and sample code. As always, if you have questions, please don't hesitate to [contact me](mailto:andrew@openreelsoftware.com).
 
+Quick note: This document uses Objective-C in all code examples. However, everything described here works in Swift as well, using the Swift equivalents. The [Swift version](https://github.com/armadsen/ORSSerialPort/tree/master/Examples/RequestResponseDemo/Swift) of the RequestResponseDemo example project is useful for seeing how the things described here work in Swift.
+
 # Brief Overview
 
 The ORSSerialPort request / response API provides the following:
@@ -13,6 +15,8 @@ The ORSSerialPort request / response API provides the following:
 - Validation of responses.
 - An adjustable timeout when an expected response is not received.
 - Request queue management. 
+
+The request / response API is built on top of ORSSerialPort's packet parsing API. An understanding of the packet parsing API is useful before using the request / response API. See the [Packet Parsing API documentation](Packet-Parsing-API.md) for more information.
 
 # Detailed Overview
 
@@ -157,12 +161,12 @@ Here, ORSSerialPort will handle buffering incoming data, checking to determine i
 
 Requests or commands are instances of `ORSSerialRequest`. Instances of this class are created using
 
-`+ (instancetype)requestWithDataToSend:(NSData *)dataToSend userInfo:(id)userInfo timeoutInterval:(NSTimeInterval)timeout responseEvaluator:(ORSSerialRequestResponseEvaluator)responseEvaluator`. 
+`+ (instancetype)requestWithDataToSend:(NSData *)dataToSend userInfo:(id)userInfo timeoutInterval:(NSTimeInterval)timeout responseDescriptor:(nullable ORSSerialPacketDescriptor *)responseDescriptor;`
 
 - dataToSend is an NSData instance containing the command data to be sent.  
 - timeoutInterval is the number of seconds to wait for a response before timing out, or -1.0 to wait forever.  
 - userInfo can be used to store arbitrary userInfo. You might store an enum value as an NSNumber indicating the type of the request, or a dictionary with information about the data transmitted with the request (e.g. "LED On").  
-- responseEvaluator is block you supply that takes data as an argument and returns YES if the data constitutes a valid response to the request, or NO otherwise. This argument warrants further discussion.
+- responseDescriptor is an instance of `ORSSerialPacketDescriptor` describing a valid response to the request.
 
 `ORSSerialPort` itself has the following request/response API methods and properties:
 
@@ -170,6 +174,7 @@ Requests or commands are instances of `ORSSerialRequest`. Instances of this clas
 - (BOOL)sendRequest:(ORSSerialRequest *)request;
 @property (strong, readonly) ORSSerialRequest *pendingRequest;
 @property (strong, readonly) NSArray *queuedRequests;
+
 ```
 
 The first is used to send a request. The `pendingRequest` property can be used to obtain the request for which the port is awaiting a response. If `-sendRequest:` is called while another request is pending, the new request is put into a queue to be sent when all previously queued requests have been sent or timed out. The queued requests -- those waiting to be sent -- can be retrieved using the `queuedRequests` property.
@@ -183,68 +188,13 @@ Additionally, there are two relevant methods that are part of the `ORSSerialPort
 
 The first is called when a valid response to the most recently sent response is received. The second is called when waiting for a response timed out.
 
-### The Response Evaluator
+### The Response Descriptor
 
-The response evaluator block supplied when creating an `ORSSerialRequest` is used by ORSSerialPort to determine if the data it has received so far makes up a valid response. Your implementation of this block should be able to handle any data passed to it, including data that is _not_ a valid response.
-
-The implementation of the response evaluator block will depend entirely on the specifics of your data protocol. For the example device above, a simple response evaluator block for temperature read commands might look like:
-
-```objective-c
-
-^BOOL(NSData *data) {
-    NSString *dataAsString = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
-    if (![dataAsString hasPrefix:@"!TEMP"]) return NO;
-    if (![dataAsString hasSuffix:@";"]) return NO;
-    return YES;
-}
-
-```
-
-This simply creates a string from the data (since expected responses are ASCII encoded text), and checks to make sure it begins with '!TEMP' and ends with a ';'.
-
-Since you will usually need to parse a response after it has been received, to avoid duplicating very similar code, it often makes sense to factor response parsing code out into a function or method. Then, you can call this function/method in your response evaluator block as well as using it to parse successfully received responses:
-
-```objective-c
-- (NSNumber *)temperatureFromResponsePacket:(NSData *)data
-{
-	if (![data length]) return nil;
-	NSString *dataAsString = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
-	if (![dataAsString hasPrefix:@"!TEMP"]) return nil;
-	if (![dataAsString hasSuffix:@";"]) return nil;
-	if ([dataAsString length] < 6) return nil;
-	
-	NSString *temperatureString = [dataAsString substringWithRange:NSMakeRange(5, [dataAsString length]-6)];
-	return @([temperatureString integerValue]);
-}
-```
-
-Then use it in both your response evaluator block, and your response handling code:
-
-```objective-c
-- (void)readTemperature
-{
-	NSData *command = [@"$TEMP?;" dataUsingEncoding:NSASCIIStringEncoding];
-	ORSSerialRequest *request =
-	[ORSSerialRequest requestWithDataToSend:command
-								   userInfo:nil
-							timeoutInterval:kTimeoutDuration
-						  responseEvaluator:^BOOL(NSData *data) {
-			return [self temperatureFromResponsePacket:data] != nil;
-        }];
-	[self.serialPort sendRequest:request];
-}
-
-
-- (void)serialPort:(ORSSerialPort *)port didReceiveResponse:(NSData *)data toRequest:(ORSSerialRequest *)request
-{
-    NSNumber *temperature = [self temperatureFromResponsePacket:data];
-    NSLog(@"temperature = %@", temperature);
-}
-```
+The response packet descriptor supplied when creating an `ORSSerialRequest` is used by ORSSerialPort to determine if the data it has received so far makes up a valid response. See the [Packet Parsing API documentation](Packet-Parsing-API.md) for details about this, including information about how best to implement a packet evaluator block and when that's necessary.
 
 # Example App
 
-An example app showing how the request/response API can be used can be found in ORSSerialPort's Example's folder. It is called RequestResponseDemo, and both Objective-C and Swift versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
+An example app showing how the request/response API can be used can be found in ORSSerialPort's Examples folder. It is called RequestResponseDemo, and both Objective-C and Swift versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
 
 The app asks the Arduino for the current temperature and the LED state once per second, and plots the received temperature values on a simple plot. It also includes a checkbox that can be used to turn the Arduino's LED on and off. The LED can also be toggled by pressing the down button on the Esplora, and its state will be reflected in the app's UI.
 
