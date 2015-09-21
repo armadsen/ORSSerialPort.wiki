@@ -10,7 +10,7 @@
 
 [ORSSerialPortDemo](ORSSerialPortDemo) - Main ORSSerialPort GUI Demo App  
 [CommandLineDemo](Command-Line-Demo) - Command Line Demo App  
-[PacketParsingDemo](Packet-Parsing-API) - Packet Parsing API Demo App
+[PacketParsingDemo](Packet-Parsing-API) - Packet Parsing API Demo App  
 [RequestResponseDemo](Request-Response-API) - Request/Response API Demo App
 
 ## Contributing to ORSSerialPort
