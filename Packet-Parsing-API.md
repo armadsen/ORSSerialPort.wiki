@@ -133,16 +133,16 @@ func temperatureFromResponsePacket(data: NSData) -> Int? {
 Then use it in both your response evaluator block, and your response handling code:
 
 ```swift
-	func serialPortWasOpened(serialPort: ORSSerialPort) {
-		let descriptor = ORSSerialPacketDescriptor(maximumPacketLength: 8, userInfo: nil) { (data) -> Bool in
-			return self.temperatureFromResponsePacket(data) != nil
-		}
-		serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
+func serialPortWasOpened(serialPort: ORSSerialPort) {
+	let descriptor = ORSSerialPacketDescriptor(maximumPacketLength: 8, userInfo: nil) { (data) -> Bool in
+		return self.temperatureFromResponsePacket(data) != nil
 	}
-	
-	func serialPort(serialPort: ORSSerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: ORSSerialPacketDescriptor) {
-		self.temperature = self.temperatureFromResponsePacket(packetData)
-	}
+	serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
+}
+
+func serialPort(serialPort: ORSSerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: ORSSerialPacketDescriptor) {
+	self.temperature = self.temperatureFromResponsePacket(packetData)
+}
 ```
 
 # Example App
@@ -152,4 +152,3 @@ A simple example app showing how the packet parsing API can be used can be found
 The Arduino firmware sends a serial packet any time the onboard slider's position is changed. The app simply listens for packets matching the format `!pos<x>;` and uses the value in received packets to update the value of an NSSlider.
 
 The serial communications are implemented essentially entirely in [`SerialCommunicator.swift`](https://github.com/armadsen/ORSSerialPort/blob/master/Examples/PacketParsingDemo/Swift/Sources/SerialCommunicator.swift).
-
