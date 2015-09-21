@@ -84,7 +84,7 @@ Here, ORSSerialPort will handle buffering incoming data, parsing that data, and 
 
 # The API in Detail
 
-You tell ORSSerialPort about the details of packets you're interested in using instances of `ORSSerialPacketDescriptor`. There are 3 ways to create an ORSSerialPacketDescriptor, in order from simplest to most sophisticated:
+You tell ORSSerialPort about the details of packets you're interested in using instances of `ORSSerialPacketDescriptor`. There are four ways to create an ORSSerialPacketDescriptor, in order from simplest to most sophisticated:
 
 - Using a fixed sequence of data
 - Using a prefix and suffix
@@ -95,7 +95,7 @@ If the packets you are interested in contain a simple, fixed sequence of bytes (
 
 `init(packetData:userInfo)`
 
-If the packets you are interested can be validated using a simple prefix and suffix, use one of:
+If the packets you are interested can be validated using a simple prefix and suffix, with variable data in the middle, use one of:
 
 `init(prefix:suffix:userInfo:)`  
 `init(prefixString:suffixString:userInfo:)`
@@ -104,7 +104,7 @@ If your packets can't be validated using a simple prefix and suffix, but are tex
 
 `init(regularExpression:userInfo:)`  
 
-Finally, if your packet format is too complex to validate using one of the methods above, you can provide a block that takes a chunk of data, and returns YES or NO depending on whether the data contains a complete, valid packet. For example, you could use this approach if your packets contain a checksum that must be checked to determine if the packet is valid. Use:
+Finally, if your packet format is too complex to validate using one of the methods above, you can provide a block that takes a chunk of data, and returns YES or NO depending on whether the data consists of a complete, valid packet. For example, you could use this approach if your packets contain a checksum that must be checked to determine if the packet is valid. Use:
 
 `init(userInfo:responseEvaluator:)`
 
