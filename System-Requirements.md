@@ -14,7 +14,7 @@
 
 ### Compiler and Target Requirements
 
-ORSSerialPort can be used in 64-bit applications targeting Mac OS X 10.7.5 and later. It must be compiled on a machine running Mac OS X 10.7 Lion or later, with the LLVM 4.0 or later compiler, which is included in Xcode 4.4 and later. The Objective-C example projects require Xcode 5.0 or later due to their use of LLVM 5.0's Objective-C modules support. The Swift examples require Xcode 7.0 or later.
+ORSSerialPort can be used in 64-bit applications targeting Mac OS X 10.7.5 and later. It must be compiled on a machine running Mac OS X 10.7 Lion or later, with the LLVM 4.0 or later compiler, which is included in Xcode 4.4 and later. The Objective-C example projects require Xcode 5.0 or later due to their use of LLVM 5.0's Objective-C modules support. The Swift examples require Xcode 7.0 or later. (If you need to target OS X 10.6, you can use ORSSerialPort version [1.8.2](https://github.com/armadsen/ORSSerialPort/releases/tag/1.8.2).)
 
 > **Note**: ORSSerialPort _cannot_ be used in iOS projects. It only supports OS X.
 
