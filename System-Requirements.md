@@ -2,7 +2,6 @@
 
 - 64-bit
 - Targets OS X 10.7.5 or later
-- ARC (Automatic Reference Counting)
 
 ### Xcode Requirements:
 
