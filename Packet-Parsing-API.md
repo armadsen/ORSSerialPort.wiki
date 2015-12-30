@@ -6,13 +6,13 @@ ORSSerialPort includes an API to greatly simplify implementing this common scena
 
 This document describes the packet parsing API in ORSSerialPort including an explanation of its usefulness, an overview of how it works, and sample code. As always, if you have questions, please don't hesitate to [contact me](mailto:andrew@openreelsoftware.com).
 
-Quick note: This document uses Swift in all code examples. However, everything described here works in Objective-C as well (afterall, ORSSerialPort itself is written in Objective-C). The Objective-C version of the PacketParsingDemo example project is useful for seeing how the things described here work in Objective-C.
+Quick note: This document uses Swift in all code examples. However, everything described here works in Objective-C as well. The Objective-C version of the PacketParsingDemo example project is useful for seeing how the things described here work in Objective-C.
 
 # Brief Overview
 
 The ORSSerialPort packet parsing API provides the following:
 
-- An easy way to represent a particular packet format using `ORSSerialPacketDescriptor`
+- An easy way to represent a particular packet format using `SerialPacketDescriptor`
 - Buffering and packetization of incoming data.
 - Support for multiple simultaneous packet formats.
 
@@ -31,7 +31,7 @@ Code is [available](https://github.com/armadsen/ArduinoPacketSend) for an [Ardui
 For the device above, one might write a program containing the following:
 
 ```swift
-func serialPort(serialPort: ORSSerialPort, didReceiveData data: NSData) {
+func serialPort(serialPort: SerialPort, didReceiveData data: NSData) {
     let packet = NSString(data: data, encoding: NSASCIIStringEncoding)
     println("packet = \(packet)")
 }
@@ -52,7 +52,7 @@ Of course, we'd much prefer to simply receive a complete packet consisting of `!
 In the absence of an API like the one provided by ORSSerialPort, an application would have to implement a buffer, add incoming data to that buffer, and periodically check to see if a complete packet had been received:
 
 ```swift
-func serialPort(serialPort: ORSSerialPort, didReceiveData data: NSData) {
+func serialPort(serialPort: SerialPort, didReceiveData data: NSData) {
     self.buffer.appendData(data)
     if bufferContainsCompletePacket(self.buffer) {
         let packet = NSString(data: data, encoding: NSASCIIStringEncoding)
@@ -71,11 +71,11 @@ ORSSerialPort's packet parsing API makes solving these problems much easier. Usi
 ```swift
 func setupSerialPort() {
     ... // Set up serial port
-    let descriptor = ORSSerialPacketDescriptor(prefixString: "!pos", suffixString: ";", maximumPacketLength: 8 userInfo: nil)
+    let descriptor = SerialPacketDescriptor(prefixString: "!pos", suffixString: ";", maximumPacketLength: 8 userInfo: nil)
     serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
 }
 
-func serialPort(serialPort: ORSSerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: ORSSerialPacketDescriptor) {
+func serialPort(serialPort: SerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: SerialPacketDescriptor) {
     self.sliderPosition = self.positionValueFromPacket(packetData)
 }
 ```
@@ -108,7 +108,7 @@ Finally, if your packet format is too complex to validate using one of the metho
 
 `init(userInfo:responseEvaluator:)`
 
-**Important note about packet length:** All of the init methods for `ORSSerialPacketDescriptor` include a `maximumPacketLength` argument. You _must_ provide a valid value for this argument. The value you provide must be equal to or greater than the maximum length of packets matching the descriptor. However, you should not pass in a value that is too big, or performance will suffer.
+**Important note about packet length:** All of the init methods for `SerialPacketDescriptor` include a `maximumPacketLength` argument. You _must_ provide a valid value for this argument. The value you provide must be equal to or greater than the maximum length of packets matching the descriptor. However, you should not pass in a value that is too big, or performance will suffer.
 
 ### The Response Evaluator
 
@@ -133,21 +133,21 @@ func temperatureFromResponsePacket(data: NSData) -> Int? {
 Then use it in both your response evaluator block, and your response handling code:
 
 ```swift
-func serialPortWasOpened(serialPort: ORSSerialPort) {
-	let descriptor = ORSSerialPacketDescriptor(maximumPacketLength: 8, userInfo: nil) { (data) -> Bool in
+func serialPortWasOpened(serialPort: SerialPort) {
+	let descriptor = SerialPacketDescriptor(maximumPacketLength: 8, userInfo: nil) { (data) -> Bool in
 		return self.temperatureFromResponsePacket(data) != nil
 	}
 	serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
 }
 
-func serialPort(serialPort: ORSSerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: ORSSerialPacketDescriptor) {
+func serialPort(serialPort: SerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: SerialPacketDescriptor) {
 	self.temperature = self.temperatureFromResponsePacket(packetData)
 }
 ```
 
 # Example App
 
-A simple example app showing how the packet parsing API can be used can be found in ORSSerialPort's Examples folder. It is called PacketParsingDemo, and both Objective-C and Swift versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoPacketSend).
+A simple example app showing how the packet parsing API can be used can be found in ORSSerialPort's Examples folder. It is called PacketParsingDemo, and both Swift and Objective-C versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoPacketSend).
 
 The Arduino firmware sends a serial packet any time the onboard slider's position is changed. The app simply listens for packets matching the format `!pos<x>;` and uses the value in received packets to update the value of an NSSlider.
 

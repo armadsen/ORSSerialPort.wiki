@@ -10,7 +10,7 @@ Quick note: This document uses Objective-C in all code examples. However, everyt
 
 The ORSSerialPort request / response API provides the following:
 
-- An easy way to represent a command (aka. request) using `ORSSerialRequest`.
+- An easy way to represent a command (aka. request) using `SerialRequest`.
 - Packetization of incoming data (responses).
 - Validation of responses.
 - An adjustable timeout when an expected response is not received.
@@ -45,17 +45,15 @@ Code is [available](https://github.com/armadsen/ArduinoRequestResponse) for an [
 
 For the device above, one might write a program like the following:
 
-```objective-c
-- (void)readTemperature
-{
-    NSData *command = [@"$TEMP?;" dataUsingEncoding:NSASCIIStringEncoding];
-    [self.serialPort sendData:command];
-} 
+```object
+func readTemperature() {
+	let command = "$TEMP?;".dataUsingEncoding(NSASCIIStringEncoding)!
+	self.serialPort.sendData(command)
+}
 
-- (void)serialPort:(ORSSerialPort *)port didReceiveData:(NSData *)data
-{
-    NSString *response = [[NSString alloc] initWithData:data usingEncoding:NSASCIIStringEncoding];
-    NSLog(@"response = %@", response);
+func serialPort(port: SerialPort, didReceiveData data: NSData) {
+	let response = String(data: data, usingEncoding:NSASCIIStringEncoding)
+    print("response = \(response)")
 }
 ```
 
@@ -72,129 +70,114 @@ $> response = ;
 
 In the absence of an API like the one provided by ORSSerialPort, an application would have to implement a buffer, add incoming data to that buffer, and periodically check to see if a complete packet had been received:
 
-```objective-c
-- (void)serialPort:(ORSSerialPort *)port didReceiveData:(NSData *)data
-{
-    [self.buffer appendData:data];
-    if ([self bufferContainsCompletePacket:self.buffer]) {
-        NSString *response = [[NSString alloc] initWithData:self.buffer usingEncoding:NSASCIIStringEncoding];
-        NSLog(@"response = %@", response);
-        // Do whatever's next
-    }
+```swift
+func serialPort(port: SerialPort, didReceiveData data: NSData) {
+	self.buffer.appendData(data)
+	if bufferContainsCompletePacket(self.buffer) {
+		let response = String(data: self.buffer, usingEncoding:NSASCIIStringEncoding)
+		print("response = \(response)")
+		// Do whatever's next
+	}
 }
 ```
 
 However, what if bad data comes in, or the device doesn't respond? The program will continue waiting for data forever. So a timeout is needed:
 
-```objective-c
+```swift
 
-#define kTimeoutDuration 1.0 /* seconds */
+let timeoutDuration = 1.0 /* seconds */
 
-- (id)init
-{
-    self = [super init];
-    if (self) {
-        _buffer = [NSMutableData data];
-    }
-    return self;
+init() {
+	self.buffer = NSMutableData()
+	super.init()
 }
 
-- (void)readTemperature
-{
-    NSData *command = [@"$TEMP?;" dataUsingEncoding:NSASCIIStringEncoding];
-    [self.serialPort sendData:command];
-    self.commandSentTime = [NSDate date];
-} 
+func readTemperature() {
+	let command = "$TEMP?;".dataUsingEncoding(NSASCIIStringEncoding)!
+	self.serialPort.sendData(command)
+	self.commandSentTime = NSDate()
+}
 
-- (void)serialPort:(ORSSerialPort *)port didReceiveData:(NSData *)data
-{
-    [self.buffer appendData:data];
+func serialPort(port: SerialPort, didReceiveData data: NSData) {
+	self.buffer.appendData(data)
     
-    NSTimeInterval elapsedTime = [[NSDate date] timeIntervalSinceDate:self.commandSentTime];
+	let elapsedTime = NSDate().timeIntervalSinceDate(self.commandSentTime)
     
-    if ([self bufferContainsCompletePacket:self.buffer]) {
-        NSString *response = [[NSString alloc] initWithData:self.buffer usingEncoding:NSASCIIStringEncoding];
-        NSLog(@"response = %@", response);
-        // Do whatever's next
-    } else if (elapsedTime > kTimeoutDuration) {
-        NSLog(@"command timed out!);
-        [self.buffer setData:[NSData data]]; // Clear the buffer
+    if bufferContainsCompletePacket(self.buffer) {
+		let response = String(data: self.buffer, usingEncoding:NSASCIIStringEncoding)
+		print("response = \(response)")
+		// Do whatever's next
+	} else if elapsedTime > timeoutDuration {
+        print("command timed out!);
+		self.buffer.data = NSData() // Clear the buffer
     } 
 }
 ```
 
-Even with a timeout, there are other issues with this approach. What happens if the user of the program initiates another command before a response to the previous one has been received. Should the program wait until the response is received before sending another command? If so, a command queue is needed. This quickly becomes complicated, particularly for real-world devices with many more than 2 or 3 possible commands.
+Even with a timeout, there are other issues with this approach. What happens if the user of the program initiates another command before a response to the previous one has been received? Should the program wait until the response is received before sending another command? If so, a command queue is needed. This quickly becomes complicated, particularly for real-world devices with many more than 2 or 3 possible commands.
 
 ## The Solution
 
 ORSSerialPort's request / response API makes solving these problems much easier. Using that API, the above program would look like:
 
-```objective-c
-- (void)readTemperature
-{
-    NSData *command = [@"$TEMP?;" dataUsingEncoding:NSASCIIStringEncoding];
-    ORSSerialRequest *request = 
-        [ORSSerialRequest requestWithDataToSend:command
-                                       userInfo:nil
-                                timeoutInterval:kTimeoutDuration
-                              responseEvaluator:^BOOL(NSData *data) {
-            return [self bufferContainsCompletePacket:data];
-		}];
-    [self.serialPort sendRequest:request];
-} 
-
-- (void)serialPort:(ORSSerialPort *)port didReceiveResponse:(NSData *)data toRequest:(ORSSerialRequest *)request
-{
-    NSString *response = [[NSString alloc] initWithData:data usingEncoding:NSASCIIStringEncoding];
-    NSLog(@"response = %@", response);
+```swift
+func readTemperature() {
+	let command = "$TEMP?;".dataUsingEncoding(NSASCIIStringEncoding)!
+	let responseDescriptor = SerialPacketDescriptor(prefixString: "!TEMP", suffixString: ";", maximumPacketLength: 10, userInfo: nil)
+	let request = SerialRequest(dataToSend: command, userInfo: nil, timeoutInterval: timeoutDuration, responseDescriptor: responseDescriptor)
+	self.serialPort.sendRequest(request)
 }
 
-- (void)serialPort:(ORSSerialPort *)port requestDidTimeout:(ORSSerialRequest *)request
-{
-    NSLog(@"command timed out!);
+func serialPort(serialPort: SerialPort, didReceiveResponse responseData: NSData, toRequest request: SerialRequest) {
+ 	let response = String(data: self.buffer, usingEncoding:NSASCIIStringEncoding)
+	print("response = \(response)")
+}
+
+func serialPort(port: SerialPort, requestDidTimeout request: SerialRequest) {
+    print("command timed out!);
 }
 ```
 
-Here, ORSSerialPort will handle buffering incoming data, checking to determine if a valid response packet has been received, and timing out when appropriate. You can send multiple requests using `-sendRequest:` without waiting for the pending request to receive a response. ORSSerialPort will put the request(s) in a queue and send them in order, waiting until the previous request received a response (or timed out) before moving on and sending the next command.
+Here, ORSSerialPort will handle buffering incoming data, checking to determine if a valid response packet has been received, and timing out when appropriate. You can send multiple requests using `sendRequest()` without waiting for the pending request to receive a response. ORSSerialPort will put the request(s) in a queue and send them in order, waiting until the previous request received a response (or timed out) before moving on and sending the next command.
 
 # The API in Detail
 
-Requests or commands are instances of `ORSSerialRequest`. Instances of this class are created using
+Requests or commands are instances of `SerialRequest`. Instances of this class are created using
 
-`+ (instancetype)requestWithDataToSend:(NSData *)dataToSend userInfo:(id)userInfo timeoutInterval:(NSTimeInterval)timeout responseDescriptor:(nullable ORSSerialPacketDescriptor *)responseDescriptor;`
+`init(dataToSend: NSData, userInfo: AnyObject, timeoutInterval: NSTimeInterval, responseDescriptor: SerialPacketDescriptor?)`
 
 - dataToSend is an NSData instance containing the command data to be sent.  
 - timeoutInterval is the number of seconds to wait for a response before timing out, or -1.0 to wait forever.  
-- userInfo can be used to store arbitrary userInfo. You might store an enum value as an NSNumber indicating the type of the request, or a dictionary with information about the data transmitted with the request (e.g. "LED On").  
-- responseDescriptor is an instance of `ORSSerialPacketDescriptor` describing a valid response to the request.
+- userInfo can be used to store arbitrary userInfo. For example, you might store an enum value indicating the type of the request, or a dictionary with information about the data transmitted with the request (e.g. "LED On").  
+- responseDescriptor is an instance of `SerialPacketDescriptor` describing a valid response to the request.
 
-`ORSSerialPort` itself has the following request/response API methods and properties:
+`SerialPort` itself has the following request/response API methods and properties:
 
-```objective-c
-- (BOOL)sendRequest:(ORSSerialRequest *)request;
-@property (strong, readonly) ORSSerialRequest *pendingRequest;
-@property (strong, readonly) NSArray *queuedRequests;
+```swift
+func sendRequest(request: SerialRequest)
+var pendingRequest: SerialRequest { get }
+var queuedRequests: [SerialRequest] { get }
 
 ```
 
-The first is used to send a request. The `pendingRequest` property can be used to obtain the request for which the port is awaiting a response. If `-sendRequest:` is called while another request is pending, the new request is put into a queue to be sent when all previously queued requests have been sent or timed out. The queued requests -- those waiting to be sent -- can be retrieved using the `queuedRequests` property.
+The first is used to send a request. The `pendingRequest` property can be used to obtain the request for which the port is awaiting a response. If `sendRequest()` is called while another request is pending, the new request is put into a queue to be sent when all previously queued requests have been sent or timed out. The queued requests -- those waiting to be sent -- can be retrieved using the `queuedRequests` property.
 
 Additionally, there are two relevant methods that are part of the `ORSSerialPortDelegate` protocol:
 
-```objective-c
-- (void)serialPort:(ORSSerialPort *)serialPort didReceiveResponse:(NSData *)responseData toRequest:(ORSSerialRequest *)request;
-- (void)serialPort:(ORSSerialPort *)serialPort requestDidTimeout:(ORSSerialRequest *)request;
+```swift
+func serialPort(serialPort: SerialPort, didReceiveResponse responseData: NSData, toRequest request: SerialRequest)
+func serialPort(serialPort: SerialPort, requestDidTimeout request: SerialRequest)
 ```
 
 The first is called when a valid response to the most recently sent response is received. The second is called when waiting for a response timed out.
 
 ### The Response Descriptor
 
-The response packet descriptor supplied when creating an `ORSSerialRequest` is used by ORSSerialPort to determine if the data it has received so far makes up a valid response. See the [Packet Parsing API documentation](Packet-Parsing-API.md) for details about this, including information about how best to implement a packet evaluator block and when that's necessary.
+The response packet descriptor supplied when creating an `SerialRequest` is used by ORSSerialPort to determine if the data it has received so far makes up a valid response. See the [Packet Parsing API documentation](Packet-Parsing-API.md) for details about this, including information about how best to implement a packet evaluator block and when that's necessary.
 
 # Example App
 
-An example app showing how the request/response API can be used can be found in ORSSerialPort's Examples folder. It is called RequestResponseDemo, and both Objective-C and Swift versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
+An example app showing how the request/response API can be used can be found in ORSSerialPort's Examples folder. It is called RequestResponseDemo, and both Swift and Objective-C versions are available. It expects to be connected to an Arduino Esplora board running the firmware found in this [repository](https://github.com/armadsen/ArduinoRequestResponse).
 
 The app asks the Arduino for the current temperature and the LED state once per second, and plots the received temperature values on a simple plot. It also includes a checkbox that can be used to turn the Arduino's LED on and off. The LED can also be toggled by pressing the down button on the Esplora, and its state will be reflected in the app's UI.
 

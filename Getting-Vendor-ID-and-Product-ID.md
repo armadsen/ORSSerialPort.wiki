@@ -1,6 +1,6 @@
 Most serial port hardware these days consists of USB to serial adapters. USB devices include a vendor ID, product ID, and some other low level attributes. Sometimes it is useful to have this information for example to identify a specific piece of connected hardware. However, ORSSerialPort does not expose a built in API to get this information about the USB hardware for a given port.
 
-ORSSerialPort _does_ expose a property that returns the low level IOKit device object for a port:
+`SerialPort` _does_ expose a property that returns the low level IOKit device object for a port:
 
 ```objective-c
 /**
@@ -9,7 +9,7 @@ ORSSerialPort _does_ expose a property that returns the low level IOKit device o
 @property (readonly) io_object_t IOKitDevice;
 ```
 
-This can be used with the IOKit APIs to retrieve vendor ID, product ID, and other attributes. The category below can be used for this:
+This can be used with the IOKit APIs to retrieve vendor ID, product ID, and other attributes. The Objective-c category below can be used for this (for Swift, very similar code can be used in an extension)
 
 ORSSerialPort+Attributes.h:
 ```objective-c
