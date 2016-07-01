@@ -16,7 +16,7 @@ The ORSSerialPort request / response API provides the following:
 - An adjustable timeout when an expected response is not received.
 - Request queue management. 
 
-The request / response API is built on top of ORSSerialPort's packet parsing API. An understanding of the packet parsing API is useful before using the request / response API. See the [Packet Parsing API documentation](Packet-Parsing-API.md) for more information.
+The request / response API is built on top of ORSSerialPort's packet parsing API. An understanding of the packet parsing API is useful before using the request / response API. See the [Packet Parsing API documentation](Packet-Parsing-API) for more information.
 
 # Detailed Overview
 
