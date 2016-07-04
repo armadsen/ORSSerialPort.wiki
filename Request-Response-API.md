@@ -1,6 +1,6 @@
 Often, programs that communicate with hardware via a serial port send various commands: requests for data, control commands, commands to make settings changes, etc. Frequently the hardware will send specific data in response to each command.
 
-ORSSerialPort includes API to ease implementing a system that sends requests expecting specific responses. The primary API for this class is `ORSSerialRequest` and associated methods on ORSSerialPort. Use of this API is entirely optional, but it can be very useful for many applications.
+ORSSerialPort includes API to ease implementing a system that sends requests expecting specific responses. The primary API for this is the class `ORSSerialRequest` and associated methods on ORSSerialPort. Use of this API is entirely optional, but it can be very useful for many applications.
 
 This document describes the request/response API in ORSSerialPort including an explanation of its usefulness, an overview of how it works, and sample code. As always, if you have questions, please don't hesitate to [contact me](mailto:andrew@openreelsoftware.com).
 
