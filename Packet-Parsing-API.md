@@ -31,9 +31,9 @@ Code is [available](https://github.com/armadsen/ArduinoPacketSend) for an [Ardui
 For the device above, one might write a program containing the following:
 
 ```swift
-func serialPort(serialPort: ORSSerialPort, didReceiveData data: NSData) {
-    let packet = NSString(data: data, encoding: NSASCIIStringEncoding)
-    println("packet = \(packet)")
+func serialPort(serialPort: ORSSerialPort, didReceiveData data: Data) {
+    let packet = String(data: data, encoding: .ascii)
+    print("packet = \(packet)")
 }
 ```
 
@@ -52,11 +52,11 @@ Of course, we'd much prefer to simply receive a complete packet consisting of `!
 In the absence of an API like the one provided by ORSSerialPort, an application would have to implement a buffer, add incoming data to that buffer, and periodically check to see if a complete packet had been received:
 
 ```swift
-func serialPort(serialPort: ORSSerialPort, didReceiveData data: NSData) {
-    self.buffer.appendData(data)
+func serialPort(serialPort: ORSSerialPort, didReceiveData data: Data) {
+    buffer.appendData(data)
     if bufferContainsCompletePacket(self.buffer) {
-        let packet = NSString(data: data, encoding: NSASCIIStringEncoding)
-        println("packet = \(packet)")
+        let packet = String(data: data, encoding: .ascii)
+        print("packet = \(packet)")
         // Do whatever's next
     }
 }
@@ -120,15 +120,15 @@ Since you will usually need to parse a response after it has been received, to a
 
 ```swift
 func temperature(from responsePacket: Data) -> Int? {
-	guard let dataAsString = String(data: responsePacket, encoding: .ascii) else { return nil }
-	if dataAsString.count < 6 || !dataAsString.hasPrefix("!TEMP") || !dataAsString.hasSuffix(";") {
-		return nil
-	}
-	
-	let startIndex = dataAsString.index(dataAsString.startIndex, offsetBy: 5)
-	let endIndex = dataAsString.index(before: dataAsString.endIndex)
-	let temperatureString = dataAsString[startIndex..<endIndex]
-	return Int(temperatureString)
+    guard let dataAsString = String(data: responsePacket, encoding: .ascii) else { return nil }
+    if dataAsString.count < 6 || !dataAsString.hasPrefix("!TEMP") || !dataAsString.hasSuffix(";") {
+        return nil
+    }
+
+    let startIndex = dataAsString.index(dataAsString.startIndex, offsetBy: 5)
+    let endIndex = dataAsString.index(before: dataAsString.endIndex)
+    let temperatureString = dataAsString[startIndex..<endIndex]
+    return Int(temperatureString)
 }
 ```
 
@@ -136,14 +136,14 @@ Then use it in both your response evaluator block, and your response handling co
 
 ```swift
 func serialPortWasOpened(serialPort: ORSSerialPort) {
-	let descriptor = ORSSerialPacketDescriptor(maximumPacketLength: 8, userInfo: nil) { (data) -> Bool in
-		return self.temperatureFromResponsePacket(data) != nil
-	}
-	serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
+    let descriptor = ORSSerialPacketDescriptor(maximumPacketLength: 8, userInfo: nil) { (data) -> Bool in
+        return self.temperatureFromResponsePacket(data) != nil
+    }
+    serialPort.startListeningForPacketsMatchingDescriptor(descriptor)
 }
 
 func serialPort(serialPort: ORSSerialPort, didReceivePacket packetData: NSData, matchingDescriptor descriptor: ORSSerialPacketDescriptor) {
-	self.temperature = self.temperatureFromResponsePacket(packetData)
+    self.temperature = self.temperatureFromResponsePacket(packetData)
 }
 ```
 
