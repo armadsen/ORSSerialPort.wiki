@@ -93,20 +93,20 @@ You tell ORSSerialPort about the details of packets you're interested in using i
 
 If the packets you are interested in contain a simple, fixed sequence of bytes (ie. don't change at all from packet to packet), use:
 
-`init(packetData:userInfo)`
+`init(packetData:, userInfo:)`
 
 If the packets you are interested can be validated using a simple prefix and suffix, with variable data in the middle, use one of:
 
-`init(prefix:suffix:userInfo:)`  
-`init(prefixString:suffixString:userInfo:)`
+`init(prefix:, suffix:, userInfo:)`  
+`init(prefixString:, suffixString:, userInfo:)`
 
 If your packets can't be validated using a simple prefix and suffix, but are text (ASCII or UTF8), you can provide a regular expression to use to match valid packets:
 
-`init(regularExpression:userInfo:)`  
+`init(regularExpression:, userInfo:)`  
 
 Finally, if your packet format is too complex to validate using one of the methods above, you can provide a block that takes a chunk of data, and returns YES or NO depending on whether the data consists of a complete, valid packet. For example, you could use this approach if your packets contain a checksum that must be checked to determine if the packet is valid. Use:
 
-`init(userInfo:responseEvaluator:)`
+`init(userInfo:, responseEvaluator:)`
 
 **Important note about packet length:** All of the init methods for `ORSSerialPacketDescriptor` include a `maximumPacketLength` argument. You _must_ provide a valid value for this argument. The value you provide must be equal to or greater than the maximum length of packets matching the descriptor. However, you should not pass in a value that is too big, or performance will suffer.
 
@@ -119,14 +119,16 @@ The implementation of the response evaluator block will depend entirely on the s
 Since you will usually need to parse a response after it has been received, to avoid duplicating very similar code, it often makes sense to factor response parsing code out into a function or method. Then, you can call this function/method in your response evaluator block as well as using it to parse successfully received responses:
 
 ```swift
-func temperatureFromResponsePacket(data: NSData) -> Int? {
-    let dataAsString = NSString(data: data, encoding: NSASCIIStringEncoding)!
-    if dataAsString.length < 6 || !dataAsString.hasPrefix("!TEMP") || !dataAsString.hasSuffix(";") {
-        return nil
-    }
-    
-    let temperatureString = dataAsString.substringWithRange(NSRange(location: 5, length: dataAsString.length-6))
-    return temperatureString.toInt()
+func temperature(from responsePacket: Data) -> Int? {
+	guard let dataAsString = String(data: responsePacket, encoding: .ascii) else { return nil }
+	if dataAsString.count < 6 || !dataAsString.hasPrefix("!TEMP") || !dataAsString.hasSuffix(";") {
+		return nil
+	}
+	
+	let startIndex = dataAsString.index(dataAsString.startIndex, offsetBy: 5)
+	let endIndex = dataAsString.index(before: dataAsString.endIndex)
+	let temperatureString = dataAsString[startIndex..<endIndex]
+	return Int(temperatureString)
 }
 ```
 
