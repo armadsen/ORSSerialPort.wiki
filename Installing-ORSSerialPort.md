@@ -17,7 +17,7 @@ Xcode sub-projects allow your project to use and build ORSSerialPort as an impli
 5. Click the **+** and find ORSSerial.framework.
 6. You should now be able to add `#import <ORSSerial/ORSSerial.h>` (Objective-C) or `import ORSSerial` (Swift) to any of your target's source files and begin using ORSSerialPort.
 
-I've posted a [video](https://www.dropbox.com/s/0p8henumbjq9xgw/AddORSSerialPort.mov?dl=0) of this process.
+I've posted a [video](https://youtu.be/z2uuOqkNtIw) of this process.
 
 ## Carthage
 
