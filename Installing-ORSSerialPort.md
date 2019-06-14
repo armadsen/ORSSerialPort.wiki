@@ -49,6 +49,34 @@ You can use [CocoaPods](http://cocoapods.org) to add ORSSerialPort to your proje
 2. In your project directory, run `pod update`
 3. You should now be able to add `#import <ORSSerialPort/ORSSerialPort.h>`, etc. to any of your target's source files and begin using ORSSerialPort.
 
+## Using Swift Package Manager
+
+ORSSerialPort can be installed using the Swift Package Manager.
+
+1. Open your `Package.swift` file
+2. Add `ORSSerialPort` to the list of package dependencies:
+
+```
+dependencies: [
+    // Dependencies declare other packages that this package depends on.
+    .package(url: "https://github.com/armadsen/ORSSerialPort.git", from: "2.1.0"),
+]
+```
+
+3. In your project's target, add `"ORSSerial"` to the list of dependencies:
+
+```
+.target(
+    name: "MyTarget",
+    dependencies: ["ORSSerial"]),
+```
+
+4. Import ORSSerialPort into your program's Swift file(s) using `import ORSSerial`.
+
+5. Run `swift build`.
+
+*Note*: Xcode 11, currently in beta, will support using SwiftPM to add and manage dependencies for Xcode projects. ORSSerialPort can be included using this feature, and this page will be updated with instructions for doing so in the future.
+
 ## Manually from source
 
 If you don't want to use CocoaPods or use an Xcode subproject, you can add ORSSerialPort's source directly to your project. For various reasons, I don't recommend using this method, especially if you're relatively new to using Xcode or using third-party libraries.
