@@ -77,22 +77,6 @@ dependencies: [
 
 *Note*: Xcode 11, currently in beta, will support using SwiftPM to add and manage dependencies for Xcode projects. ORSSerialPort can be included using this feature, and this page will be updated with instructions for doing so in the future.
 
-## Manually from source
-
-If you don't want to use CocoaPods or use an Xcode subproject, you can add ORSSerialPort's source directly to your project. For various reasons, I don't recommend using this method, especially if you're relatively new to using Xcode or using third-party libraries.
-
-1. Add ORSSerialPort to your project as a Git submodule:
-
-    ```
-    $ cd MyXcodeProjectFolder
-    $ git submodule add https://github.com/armadsen/ORSSerialPort.git ThirdParty/ORSSerialPort
-    $ git commit -m "Added ORSSerialPort submodule"
-    ```
-2. Drag `ThirdParty/ORSSerialPort/Source` into your Xcode project, and ensure that you add it to the targets that you wish to use it with.
-3. You should now be able to add `#import "ORSSerialPort.h"`, etc. to any of your target's source files and begin using ORSSerialPort.
-
-> **Note** Please be aware that if you've set Xcode's **Link Frameworks Automatically** to **No** then you will need to manually link your target with IOKit.framework.
-
 ## Use in Sandboxed Applications
 
 No matter which method you use to install ORSSerialPort, if you are using it in a sandboxed application, as required for apps submitted to the Mac App Store, you must add the `com.apple.security.device.serial` to your application project's sandbox entitlements file:
