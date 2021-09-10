@@ -19,4 +19,5 @@
 
 ## Additional Information
 
-[Getting Vendor ID and Product ID](Getting-Vendor-ID-and-Product-ID)
+[Getting Vendor ID and Product ID](Getting-Vendor-ID-and-Product-ID)  
+[ORSSerialPort on iOS](https://github.com/armadsen/ORSSerialPort/wiki/ORSSerialPort-on-iOS)
